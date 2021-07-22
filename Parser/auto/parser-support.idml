@@ -1,0 +1,9 @@
+
+
+package ItiCps.Input.Parser
+
+    # Base class
+    class ParserNode is native
+        tokenFilename : EString
+        tokenLine : EInt
+        tokenColumn : EInt
