@@ -5,66 +5,16 @@ namespace ItiCps\Input\Parser;
 use ItiCps\Console\Terminal;
 use ItiCps\Support\Facades\Log;
 
-class ScannerBase
+abstract class ScannerBase
 {
     const FIRST_PRIORITY = 100;
     const LAST_PRIORITY = 899;
 
-    private $internalTokens = [
-        TokenBase::IDENT => [
-            "regex" => '/^[a-zA-Z_][a-zA-Z0-9_]*/',
-            "priority" => 10,
-            "store" => true
-        ],
-        TokenBase::INTEGER => [
-            "regex" => '/^(\-)?[0-9]([0-9\.]*[0-9])?/',
-            "priority" => 10,
-            "store" => true
-        ],
-        TokenBase::LONG_STRING => [
-            "regex" => '/^"""(.*?)"""/s',
-            "priority" => 10,
-            "store" => true
-        ],
-        TokenBase::STRING => [
-            "regex" => '/^"([^"\v]*)"/',
-            "priority" => 20,
-            "store" => true
-        ],
-        TokenBase::LINE_COMMENT => [
-            "regex" => '/^\/\/.*?\v/',
-            "priority" => 800,
-            "store" => false
-        ],
-        TokenBase::BLOCK_COMMENT => [
-            "regex" => '/^\/[\*]+(.*?)[\*]+\//s',
-            "priority" => 800,
-            "store" => false
-        ],
-        TokenBase::SYMBOL => [
-            "regex" => null,
-            "priority" => 900,
-            "store" => true
-        ],
-        TokenBase::WHITESPACE => [
-            "regex" => '/^\s+/',
-            "priority" => 980,
-            "store" => false
-        ],
-        TokenBase::EOL => [
-            "regex" => '/^([ ]*\v)+/',
-            "priority" => 990,
-            "store" => false
-        ],
-        TokenBase::EOF => [
-            "regex" => '/^$/',
-            "priority" => 999,
-            "store" => true
-        ],
-    ];
-
-    protected $externalTokens = [];
-
+    /** @var int[] $tokeAlias */
+    private $tokenAlias = [];
+    /** @var TokenInfo[] $tokenList */
+    private $tokenList = [];
+    /** @var TokenInfo[] $tokenTable */
     private $tokenTable = [];
 
     private $filename = "<unknown>";
@@ -74,7 +24,10 @@ class ScannerBase
      */
     public function __construct(array $symbols)
     {
+        $this->addBasicTokens();
         $this->setSymbols($symbols);
+        $this->addExternalTokens();
+        $this->init();
     }
 
     public function scanFile(string $filename)
@@ -101,23 +54,60 @@ class ScannerBase
         return $this->scan($text);
     }
 
-    public function setLineComment(string $begin)
+    protected function setLineComment(string $begin)
     {
-        $this->internalTokens[TokenBase::LINE_COMMENT]["regex"] =
-            '/^' . preg_quote($begin, "/") . '[^\v]*\v?' . '/';
+        $regex = '/^' . preg_quote($begin, "/") . '[^\v]*\v?' . '/';
+        $this->tokenList[TokenBase::LINE_COMMENT]->setRegex($regex);
     }
 
-    public function setBlockComment(string $begin, string $end)
+    protected function setBlockComment(string $begin, string $end)
     {
-        $this->internalTokens[TokenBase::BLOCK_COMMENT]["regex"] =
-            '/^' . preg_quote($begin, "/") . '(.*?)' . preg_quote($end, "/") . '/s';
+        $regex = '/^' . preg_quote($begin, "/") . '(.*?)' . preg_quote($end, "/") . '/s';
+        $this->tokenList[TokenBase::BLOCK_COMMENT]->setRegex($regex);
     }
+
+    protected function getToken(int $tokenType): ?TokenInfo
+    {
+        if (!isset($this->tokenList[$tokenType])) {
+            Log::error("Token type '$tokenType' does not exist!");
+
+            return null;
+        }
+
+        return $this->tokenList[$tokenType];
+    }
+
+    protected function setTokenAlias(int $tokenType, int $tokenAlias)
+    {
+        $this->tokenAlias[$tokenType] = $tokenAlias;
+    }
+
+    abstract protected function addExternalTokens();
+    abstract protected function init();
 
     protected function lexicalError($token, $message)
     {
         $location = $token->getLocation($this->filename, Terminal::Red);
         Log::error("{$location}: Lexical error. $message.");
         die("\nParsing of '{$this->filename}' failed.\n");
+    }
+
+    protected function addToken(int $type, string $regex, int $priority = TokenInfo::DEFAULT_PRIORITY, bool $store = true)
+    {
+        $this->tokenList[$type] = new TokenInfo($type, $regex, $priority, $store);
+    }
+
+    private function addBasicTokens()
+    {
+        $this->addToken(TokenBase::IDENT, '/^[a-zA-Z_][a-zA-Z0-9_]*/', 10);
+        $this->addToken(TokenBase::INTEGER, '/^(\-)?[0-9]([0-9\.]*[0-9])?/', 10);
+        $this->addToken(TokenBase::STRING, '/^"([^"\v]*)"/', 20);
+        $this->addToken(TokenBase::LINE_COMMENT, '/^\/\/.*?\v/', 800, false);
+        $this->addToken(TokenBase::BLOCK_COMMENT, '/^\/[\*]+(.*?)[\*]+\//s', 800, false);
+        $this->addToken(TokenBase::SYMBOL, "", 900); // regex TBD.
+        $this->addToken(TokenBase::WHITESPACE, '/^\s+/', 980, false);
+        $this->addToken(TokenBase::EOL, '/^([ ]*\v)+/', 990, false);
+        $this->addToken(TokenBase::EOF, '/^$/', 999,);
     }
 
     /**
@@ -136,15 +126,13 @@ class ScannerBase
     {
         if (empty($this->tokenTable)) {
             $i_token = 0;
-            foreach ([$this->internalTokens, $this->externalTokens] as $tokens_l) {
-                foreach ($tokens_l as $type => $tokenInfo) {
-                    $index = sprintf("%04d-%02d", $tokenInfo["priority"], $i_token);
-                    $tokenInfo["type"] = $type;
-                    $this->tokenTable[$index] = $tokenInfo;
-                    $i_token++;
-                }
+            foreach ($this->tokenList as $tokenInfo) {
+                $index = sprintf("%04d-%02d", $tokenInfo->getPriority(), $i_token);
+
+                $this->tokenTable[$index] = $tokenInfo;
+                $i_token++;
             }
-            asort($this->tokenTable);
+            ksort($this->tokenTable);
         }
     }
 
@@ -156,7 +144,7 @@ class ScannerBase
         }
         $regex = '/^(' . implode("|", $options) . ')/';
 
-        $this->internalTokens[TokenBase::SYMBOL]["regex"] = $regex;
+        $this->tokenList[TokenBase::SYMBOL]->setRegex($regex);
     }
 
     private function scan($text)
@@ -170,20 +158,22 @@ class ScannerBase
         while (!empty($text)) {
             $token = null;
             foreach ($this->tokenTable as $tokenInfo) {
-                $tokenType = $tokenInfo["type"];
-                if (preg_match($tokenInfo['regex'], $text, $matches)) {
+                if (preg_match($tokenInfo->getRegex(), $text, $matches)) {
                     $pointer = strlen($matches[0]);
                     $text = substr($text, $pointer);
 
-                    $token = new TokenBase($tokenType, $matches[0], $line, $column);
+                    $token = new TokenBase($tokenInfo->getType(), $matches[0], $line, $column);
+
+                    if (isset($this->tokenAlias[$tokenInfo->getType()])) {
+                        $token->type = $this->tokenAlias[$tokenInfo->getType()];
+                    }
 
                     if (isset($matches[1])) {
                         $token->value = $matches[1];
                     }
 
-                    if ($tokenInfo['store']) {
+                    if ($tokenInfo->isStored()) {
                         $tokens[] = $token;
-                        // Log::debug("Token {$token->line}:{$token->column}: ". TokenBase::getName($token) . " {$token->value}" );
                     }
 
                     if (preg_match_all('/\R/', $matches[0], $linefeeds)) {

@@ -8,22 +8,20 @@ class TokenBase
 {
     const IDENT = 0;
     const INTEGER = 1;
-    const LONG_STRING = 2;
-    const STRING = 3;
-    const SYMBOL = 4;
-    const LINE_COMMENT = 5;
-    const BLOCK_COMMENT = 6;
-    const WHITESPACE = 7;
-    const EOL = 8;
-    const EOF = 9;
+    const STRING = 2;
+    const SYMBOL = 3;
+    const LINE_COMMENT = 4;
+    const BLOCK_COMMENT = 5;
+    const WHITESPACE = 6;
+    const EOL = 7;
+    const EOF = 8;
 
-    const USERDEF = 10;
+    const USERDEF = 9;
 
     static protected $name = [
         TokenBase::IDENT => "IDENT",
         TokenBase::INTEGER => "INTEGER",
         TokenBase::STRING => "STRING",
-        TokenBase::LONG_STRING => "LONG-STRING",
         TokenBase::SYMBOL => "SYMBOL",
         TokenBase::LINE_COMMENT => "LINE-COMMENT",
         TokenBase::BLOCK_COMMENT => "BLOCK-COMMENT",
