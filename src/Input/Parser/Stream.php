@@ -155,13 +155,18 @@ class Stream
         $this->globalHandler = $globalHandler;
     }
 
+    /**
+     * @param TokenBase $token
+     * @return false|mixed
+     * @throws \Exception
+     */
     public function callGlobalHandler(TokenBase $token)
     {
         if (!$this->isSetGlobalHandler()) {
             throw new \Exception("Global handler not set");
         }
 
-        return call_user_func($this->globalHandler, $token);
+        call_user_func($this->globalHandler, $token);
     }
 
     public function unexpectedToken(TokenBase $token, string $expected)
@@ -177,6 +182,13 @@ class Stream
         die("\nParsing of '{$this->filename}' failed.\n");
     }
 
+
+    /**
+     * @param int $offset
+     * @param bool $consumeTokens
+     * @return TokenBase
+     * @throws \Exception
+     */
     private function retrieve(int $offset, bool $consumeTokens): TokenBase
     {
         $index = $this->index;

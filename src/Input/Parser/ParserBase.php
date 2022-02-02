@@ -41,8 +41,10 @@ abstract class ParserBase
 
         $this->initSyntaxHandler();
 
+        // Parser initialization method
         $this->init();
 
+        // Parser main rule
         $this->parseMainRule();
 
         if ($this->getPendingError()) {
@@ -69,6 +71,7 @@ abstract class ParserBase
     }
 
     /**
+     * Change token management behaviour before parsing
      * @param bool $storeEverything
      */
     public function setStoreEverything(bool $storeEverything): void
