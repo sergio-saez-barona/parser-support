@@ -12,17 +12,26 @@ class Stream
     private $index = 0;
     private $debug = false;
 
-    function __construct($filename, array $tokens)
+    private $globalHandler = null;
+    private $ignoreNotStored = false;
+
+    function __construct($filename, array $tokens, $ignoreNotStored = false)
     {
         $this->filename = $filename;
         $this->index = 0;
+        $this->ignoreNotStored = $ignoreNotStored;
+
+        // TODO: Añadir los tokens teniendo en cuenta $ignoreNotStored
         $this->tokens = $tokens;
 
-        if (count($this->tokens) == 0 ||
-            ($last = end($this->tokens))->type != TokenBase::EOF) {
-            $token = new TokenBase(TokenBase::EOF, TokenBase::getName(TokenBase::EOF), 0, 0);
-            $this->tokens[] = $token;
-        }
+    }
+
+    /**
+     * @param bool $ignoreNotStored
+     */
+    public function setIgnoreNotStored(bool $ignoreNotStored = true): void
+    {
+        $this->ignoreNotStored = $ignoreNotStored;
     }
 
     /**
@@ -48,35 +57,18 @@ class Stream
         if (!$this->test($type, $value)) {
             $valueStr = "(" . (is_array($value) ? implode(" | ", $value) : (!is_null($value) ? $value : "")) . ")";
             if (is_array($type)) {
-                $expected = implode(" | ", array_map("\a2k\Asdl\Input\Token::getName", $type));
+                $expected = implode(" | ", array_map("ItiCps\Input\Parser\TokenBase::getName", $type));
             } else {
-                if ($type != Token::EOF) {
-                    $expected = Token::getName($type) . " $valueStr";
+                if ($type != TokenBase::EOF) {
+                    $expected = TokenBase::getName($type) . " $valueStr";
                 } else {
-                    $expected = "<" . Token::getName($type) . ">";
+                    $expected = "<" . TokenBase::getName($type) . ">";
                 }
             }
             $this->unexpectedToken($token, $expected);
         }
 
         return $this->next();
-    }
-
-    public function current()
-    {
-        return $this->get($this->index);
-    }
-
-    public function get($index)
-    {
-        if (!isset($this->tokens[$index])) {
-            $token = new TokenBase(TokenBase::EOF, TokenBase::getName(TokenBase::EOF),
-                $this->tokens[count($this->tokens) - 1]->line + 1, 0);
-        } else {
-            $token = $this->tokens[$index];
-        }
-
-        return $token;
     }
 
     public function test($type, $value = null, $offset = 0)
@@ -106,53 +98,70 @@ class Stream
         return true;
     }
 
-    public function look($offset = 1)
+    public function look(int $offset = 1)
     {
-        $index = $this->index + $offset;
+        return $this->retrieve($offset, false);
+    }
 
-        return $this->get($index);
+    public function current()
+    {
+        return $this->look(0);
     }
 
     public function next()
     {
-        $token = $this->current();
+        $token = $this->retrieve(0, true);
 
-        if ($this->debug && in_array($token->type, [TokenBase::IDENT, TokenBase::STRING, TokenBase::SYMBOL])) {
-            Log::debug(TokenBase::getName($token) . ": '{$token->value}'");
+        if ($this->debug) {
+            if (in_array($token->type, [TokenBase::IDENT, TokenBase::STRING, TokenBase::SYMBOL])) {
+                Log::debug(TokenBase::getName($token) . ": '{$token->value}'");
+            } else {
+                Log::debug(TokenBase::getName($token));
+            }
         }
 
-        if ($token->type != TokenBase::EOF) {
-            $this->index++;
-        }
         return $token;
     }
 
     /**
-     * Performs a test and consumes the token on success.
+     * Performs a test, consumes and returns the token on success.
      *
      * @param $type
-     * @param null $value
-     * @return bool
+     * @param $value
+     * @return TokenBase|null
      */
-    public function check($type, $value = null)
-    {
-        return $this->ignore($type, $value);
-    }
-
-    /**
-     * Performs a test and consumes the token on success.
-     *
-     * @param $type
-     * @param null $value
-     * @return bool
-     */
-    public function ignore($type, $value = null)
+    public function check($type, $value = null): ?TokenBase
     {
         if ($this->test($type, $value)) {
             return $this->next();
         }
 
         return null;
+    }
+
+    /**
+     * @return bool
+     */
+    public function isSetGlobalHandler(): bool
+    {
+        return !is_null($this->globalHandler);
+    }
+
+    /**
+     * @param callable $globalHandler
+     */
+    public function setGlobalHandler(callable $globalHandler): void
+    {
+        $this->globalHandler = $globalHandler;
+    }
+
+    public function callGlobalHandler(TokenBase $token)
+    {
+        if (!$this->isSetGlobalHandler()) {
+            throw new \Exception("Global handler not set");
+        }
+
+        return call_user_func($this->globalHandler, $token);
     }
 
     public function unexpectedToken(TokenBase $token, string $expected)
@@ -166,6 +175,50 @@ class Stream
         $location = $token->getLocation($this->filename, Terminal::Red);
         Log::error("{$location}: Syntax error. $message.");
         die("\nParsing of '{$this->filename}' failed.\n");
+    }
+
+    private function retrieve(int $offset, bool $consumeTokens): TokenBase
+    {
+        $index = $this->index;
+        $count = 0;
+        do {
+            $token = $this->get($index);
+            $index++;
+
+            if ($consumeTokens && $this->isSetGlobalHandler()) {
+                // Informa al GlobalHandler de todos los tokens consumidos, incluidos los ignorados
+                $this->callGlobalHandler($token);
+            }
+
+            if ($token->type == TokenBase::EOF) {
+                break;
+            }
+
+            // Look ignora todos los tokens que no se deben almacenar
+            //   si se ha forzado su almacenamiento = ignoreNotStored
+            if (!$this->ignoreNotStored || $token->stored) {
+                // Incrementa el número de tokens válidos
+                $count++;
+            }
+        } while ($count <= $offset);
+
+        if ($consumeTokens) {
+            $this->index = $index;
+        }
+
+        return $token;
+    }
+
+    private function get($index)
+    {
+        if (!isset($this->tokens[$index])) {
+            $token = new TokenBase(TokenBase::EOF, TokenBase::getName(TokenBase::EOF),
+                $this->tokens[count($this->tokens) - 1]->line + 1, 0, true);
+        } else {
+            $token = $this->tokens[$index];
+        }
+
+        return $token;
     }
 
 }

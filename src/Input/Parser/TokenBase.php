@@ -34,6 +34,7 @@ class TokenBase
     public $value;
     public $line;
     public $column;
+    public $stored;
 
     /**
      * TokenBase constructor.
@@ -42,12 +43,13 @@ class TokenBase
      * @param $line
      * @param $column
      */
-    public function __construct($type, $value, $line, $column)
+    public function __construct(int $type, string $value, int $line, int $column, bool $stored)
     {
         $this->type = $type;
         $this->value = $value;
         $this->line = $line;
         $this->column = $column;
+        $this->stored = $stored;
     }
 
     static public function getName($t)

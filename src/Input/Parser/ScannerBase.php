@@ -19,6 +19,9 @@ abstract class ScannerBase
 
     private $filename = "<unknown>";
 
+    // Indicates if all the tokens have to be stored, ignoring the stored attribute
+    private $storeEverything = false;
+
     /**
      * Analyzer constructor.
      */
@@ -52,6 +55,14 @@ abstract class ScannerBase
         $this->filename = "<input>";
 
         return $this->scan($text);
+    }
+
+    /**
+     * @param bool $storeEverything
+     */
+    public function setStoreEverything(bool $storeEverything): void
+    {
+        $this->storeEverything = $storeEverything;
     }
 
     protected function setLineComment(string $begin)
@@ -107,7 +118,7 @@ abstract class ScannerBase
         $this->addToken(TokenBase::SYMBOL, "", 900); // regex TBD.
         $this->addToken(TokenBase::WHITESPACE, '/^\s+/', 980, false);
         $this->addToken(TokenBase::EOL, '/^([ ]*\v)+/', 990, false);
-        $this->addToken(TokenBase::EOF, '/^$/', 999,);
+        $this->addToken(TokenBase::EOF, '/^$/', 999);
     }
 
     /**
@@ -162,7 +173,7 @@ abstract class ScannerBase
                     $pointer = strlen($matches[0]);
                     $text = substr($text, $pointer);
 
-                    $token = new TokenBase($tokenInfo->getType(), $matches[0], $line, $column);
+                    $token = new TokenBase($tokenInfo->getType(), $matches[0], $line, $column, $tokenInfo->isStored());
 
                     if (isset($this->tokenAlias[$tokenInfo->getType()])) {
                         $token->type = $this->tokenAlias[$tokenInfo->getType()];
@@ -172,7 +183,7 @@ abstract class ScannerBase
                         $token->value = $matches[1];
                     }
 
-                    if ($tokenInfo->isStored()) {
+                    if ($token->stored or $this->storeEverything) {
                         $tokens[] = $token;
                     }
 
@@ -191,7 +202,7 @@ abstract class ScannerBase
             }
 
             if (is_null($token)) {
-                $token = new TokenBase(-1, $text[0], $line, $column);
+                $token = new TokenBase(-1, $text[0], $line, $column, false);
 
                 $this->lexicalError($token, "Illegal symbol '{$token->value}'");
             }
@@ -201,7 +212,7 @@ abstract class ScannerBase
             }
         }
 
-        return new Stream($this->filename, $tokens);
+        return new Stream($this->filename, $tokens, $this->storeEverything);
     }
 
 }

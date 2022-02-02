@@ -2,8 +2,15 @@
   "name": "iticps/parsersupport",
   "require": {
     "php": "^7.4",
-    "psr/log": "^1.0.1"
+    "psr/log": "^1.0.1",
+    "iticps/appsupport": "dev-master"
   },
+  "repositories": [
+    {
+      "type": "git",
+      "url": "git@gitlab.iti.upv.es:cps/repositories/app-support.git"
+    }
+  ],
   "autoload": {
     "psr-4": {
       "ItiCps\\Input\\Parser\\": "src/Input/Parser"

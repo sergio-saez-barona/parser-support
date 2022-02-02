@@ -15,14 +15,14 @@ abstract class ParserBase
     protected $model;
     /** @var ScannerBase $scanner */
     protected $scanner;
-
+    /** @var bool $pendingError */
     protected $pendingError = false;
 
-    abstract protected function init();
-    abstract protected function getScanner() : ScannerBase;
-    abstract protected function parseMainRule();
-    abstract protected function beginRule(string $rule, ?object $object, bool $isNew);
-    abstract protected function endRule(string $rule, ?object $object, bool $isNew);
+    /** @var SyntaxHandlerInterface $syntaxHandler */
+    protected $syntaxHandler = null;
+
+    /** @var bool $storeEverything */
+    protected bool $storeEverything = false;
 
     public function parseFile(string $filename, bool $debug = false)
     {
@@ -31,10 +31,15 @@ abstract class ParserBase
 
         Log::debug("Scanning file '$filename' ...");
 
-        $this->stream = $this->getScanner()->scanFile($filename);
+        $this->scanner = $this->getScanner();
+        $this->scanner->setStoreEverything($this->storeEverything);
+
+        $this->stream = $this->scanner->scanFile($filename);
         $this->stream->setDebug($debug);
 
         Log::debug("File '$filename' scanned!");
+
+        $this->initSyntaxHandler();
 
         $this->init();
 
@@ -45,11 +50,6 @@ abstract class ParserBase
         }
 
         return $this->model;
-    }
-
-    protected function getStream(): Stream
-    {
-        return $this->stream;
     }
 
     /**
@@ -68,6 +68,37 @@ abstract class ParserBase
         return $this->pendingError;
     }
 
+    /**
+     * @param bool $storeEverything
+     */
+    public function setStoreEverything(bool $storeEverything): void
+    {
+        $this->storeEverything = $storeEverything;
+    }
+
+    /**
+     * @param SyntaxHandlerInterface $syntaxHandler
+     */
+    public function setSyntaxHandler(?SyntaxHandlerInterface $syntaxHandler): void
+    {
+        $this->syntaxHandler = $syntaxHandler;
+    }
+
+    abstract protected function init();
+
+    abstract protected function getScanner(): ScannerBase;
+
+    abstract protected function parseMainRule();
+
+    abstract protected function beginRule(string $rule, ?object $object, bool $isNew);
+
+    abstract protected function endRule(string $rule, ?object $object, bool $isNew);
+
+    protected function getStream(): Stream
+    {
+        return $this->stream;
+    }
+
     /**** Helper methods ****/
 
     protected function setLocation(ParserNode $obj)
@@ -84,7 +115,7 @@ abstract class ParserBase
     protected function semanticError(ParserNode $obj, string $message, bool $stop = true)
     {
         $location = $this->getLocationString($obj, true, Terminal::Red);
-        Log::error( "{$location}: Semantic error. $message.");
+        Log::error("{$location}: Semantic error. $message.");
         if ($stop) {
             die("\nParsing of '{$this->filename}' stopped.\n");
         }
@@ -96,6 +127,15 @@ abstract class ParserBase
 
         $color = Terminal::getColor($color);
         return "{$color}{$obj->getTokenFilename()}:{$obj->getTokenLine()}{$columnText}" . Terminal::getDefault();
+    }
+
+    private function initSyntaxHandler(): void
+    {
+        if (is_null($this->syntaxHandler)) {
+            $this->syntaxHandler = new NullSyntaxHandler();
+        }
+
+        $this->stream->setGlobalHandler([$this->syntaxHandler, "tokenHandler"]);
     }
 
 }
