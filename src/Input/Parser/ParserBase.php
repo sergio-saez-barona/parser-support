@@ -115,6 +115,10 @@ abstract class ParserBase
         $obj->setTokenColumn($current->column);
     }
 
+    protected function uniquenessError(ParserNode $obj, string $containerName, string $itemName) {
+        $this->semanticError($obj, "An entry '{$itemName}' already exists in the '{$containerName}' list");
+    }
+
     protected function semanticError(ParserNode $obj, string $message, bool $stop = true)
     {
         $location = $this->getLocationString($obj, true, Terminal::Red);
