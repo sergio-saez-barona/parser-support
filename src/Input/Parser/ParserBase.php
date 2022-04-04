@@ -93,10 +93,6 @@ abstract class ParserBase
 
     abstract protected function parseMainRule();
 
-    abstract protected function beginRule(string $rule, ?object $object, bool $isNew);
-
-    abstract protected function endRule(string $rule, ?object $object, bool $isNew);
-
     protected function getStream(): Stream
     {
         return $this->stream;
