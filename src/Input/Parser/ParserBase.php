@@ -115,6 +115,11 @@ abstract class ParserBase
         $this->semanticError($obj, "An entry '{$itemName}' already exists in the '{$containerName}' list");
     }
 
+    protected function modelError(object $obj, string $typeName) {
+        $message = "Object from class '" . get_class($obj) . "' does no extend '$typeName'";
+        Log::critical("Model error. $message.");
+    }
+
     protected function semanticError(ParserNode $obj, string $message, bool $stop = true)
     {
         $location = $this->getLocationString($obj, true, Terminal::Red);
