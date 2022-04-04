@@ -11,8 +11,8 @@ abstract class ParserBase
     protected $filename;
     /** @var Stream $stream */
     protected $stream;
-    /** @var object $model */
-    protected $model;
+    /** @var object $parseModel */
+    protected $parseModel;
     /** @var ScannerBase $scanner */
     protected $scanner;
     /** @var bool $pendingError */
@@ -26,7 +26,7 @@ abstract class ParserBase
 
     public function parseFile(string $filename, bool $debug = false)
     {
-        $this->model = null;
+        $this->parseModel = null;
         $this->filename = basename($filename);
 
         Log::debug("Scanning file '$filename' ...");
@@ -51,7 +51,7 @@ abstract class ParserBase
             die("\nParsing of '{$this->filename}' stopped due to previous errors.\n");
         }
 
-        return $this->model;
+        return $this->parseModel;
     }
 
     /**
@@ -60,6 +60,14 @@ abstract class ParserBase
     public function getFilename(): string
     {
         return $this->filename;
+    }
+
+    /**
+     * @return object
+     */
+    public function getParseModel(): object
+    {
+        return $this->parseModel;
     }
 
     /**
