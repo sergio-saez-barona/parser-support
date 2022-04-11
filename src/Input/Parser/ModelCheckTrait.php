@@ -32,6 +32,11 @@ trait ModelCheckTrait
         if ($isNew && $object instanceof ParserNode) {
             $this->setLocation($object);
         }
+
+        $method = "beginRule{$rule}";
+        if (method_exists($this, $method)) {
+            $this->$method($object);
+        }
     }
 
     /**
@@ -49,6 +54,11 @@ trait ModelCheckTrait
     {
         if ($isNew && !is_null($object)) {
             $this->nodeCheck($object, $typeName);
+        }
+
+        $method = "endRule{$rule}";
+        if (method_exists($this, $method)) {
+            $this->$method($object);
         }
 
         // Pop the current rule
