@@ -121,19 +121,11 @@ abstract class ParserBase
 
     protected function semanticError(ParserNode $obj, string $message, bool $stop = true)
     {
-        $location = $this->getLocationString($obj, true, Terminal::Red);
+        $location = $obj->getLocationString(true, Terminal::Red);
         Log::error("{$location}: Semantic error. $message.");
         if ($stop) {
             die("\nParsing of '{$this->filename}' stopped.\n");
         }
-    }
-
-    protected function getLocationString(ParserNode $obj, bool $showColumn = true, $color = Terminal::Default): string
-    {
-        $columnText = ($showColumn) ? ":{$obj->getTokenColumn()}" : "";
-
-        $color = Terminal::getColor($color);
-        return "{$color}{$obj->getTokenFilename()}:{$obj->getTokenLine()}{$columnText}" . Terminal::getDefault();
     }
 
     private function initSyntaxHandler(): void

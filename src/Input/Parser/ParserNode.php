@@ -20,6 +20,7 @@ namespace ItiCps\Input\Parser;
 
 /* -- Includes -- */
 
+use ItiCps\Console\Terminal;
 use ItiCps\Support\Facades\Log;
 
 /**
@@ -120,5 +121,11 @@ class ParserNode {
         $this->tokenColumn_= $valTokenColumn;
     }
 
+    function getLocationString(bool $showColumn = true, $color = Terminal::Default): string
+    {
+        $columnText = ($showColumn) ? ":{$this->getTokenColumn()}" : "";
 
+        $color = Terminal::getColor($color);
+        return "{$color}" . basename($this->getTokenFilename()) .":{$this->getTokenLine()}{$columnText}" . Terminal::getDefault();
+    }
 }
