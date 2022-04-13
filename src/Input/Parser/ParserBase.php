@@ -11,8 +11,8 @@ abstract class ParserBase
     protected $filename;
     /** @var Stream $stream */
     protected $stream;
-    /** @var object $model */
-    protected $model;
+    /** @var object $parseModel */
+    protected $parseModel;
     /** @var ScannerBase $scanner */
     protected $scanner;
     /** @var bool $pendingError */
@@ -26,7 +26,7 @@ abstract class ParserBase
 
     public function parseFile(string $filename, bool $debug = false)
     {
-        $this->model = null;
+        $this->parseModel = null;
         $this->filename = basename($filename);
 
         Log::debug("Scanning file '$filename' ...");
@@ -51,7 +51,7 @@ abstract class ParserBase
             die("\nParsing of '{$this->filename}' stopped due to previous errors.\n");
         }
 
-        return $this->model;
+        return $this->parseModel;
     }
 
     /**
@@ -60,6 +60,14 @@ abstract class ParserBase
     public function getFilename(): string
     {
         return $this->filename;
+    }
+
+    /**
+     * @return object
+     */
+    public function getParseModel(): object
+    {
+        return $this->parseModel;
     }
 
     /**
@@ -93,10 +101,6 @@ abstract class ParserBase
 
     abstract protected function parseMainRule();
 
-    abstract protected function beginRule(string $rule, ?object $object, bool $isNew);
-
-    abstract protected function endRule(string $rule, ?object $object, bool $isNew);
-
     protected function getStream(): Stream
     {
         return $this->stream;
@@ -117,6 +121,11 @@ abstract class ParserBase
 
     protected function uniquenessError(ParserNode $obj, string $containerName, string $itemName) {
         $this->semanticError($obj, "An entry '{$itemName}' already exists in the '{$containerName}' list");
+    }
+
+    protected function modelError(object $obj, string $typeName) {
+        $message = "Object from class '" . get_class($obj) . "' does no extend '$typeName'";
+        Log::critical("Model error. $message.");
     }
 
     protected function semanticError(ParserNode $obj, string $message, bool $stop = true)
