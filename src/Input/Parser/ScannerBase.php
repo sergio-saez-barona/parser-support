@@ -42,7 +42,7 @@ abstract class ScannerBase
             throw new \Exception("File '$filename' cannot be found.");
         }
 
-        @ $contents = file_get_contents($filename);
+        @ $contents = file_get_contents($path);
         if ($contents === false) {
             throw new \Exception("File '$filename' cannot be loaded.");
         }
