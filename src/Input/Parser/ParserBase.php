@@ -11,8 +11,6 @@ abstract class ParserBase
     protected $filename;
     /** @var Stream $stream */
     protected $stream;
-    /** @var object $parseModel */
-    protected $parseModel;
     /** @var ScannerBase $scanner */
     protected $scanner;
     /** @var bool $pendingError */
