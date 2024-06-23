@@ -24,7 +24,6 @@ abstract class ParserBase
 
     public function parseFile(string $filename, bool $debug = false)
     {
-        $this->parseModel = null;
         $this->filename = basename($filename);
 
         Log::debug("Scanning file '$filename' ...");
@@ -48,8 +47,6 @@ abstract class ParserBase
         if ($this->getPendingError()) {
             die("\nParsing of '{$this->filename}' stopped due to previous errors.\n");
         }
-
-        return $this->parseModel;
     }
 
     /**
@@ -58,14 +55,6 @@ abstract class ParserBase
     public function getFilename(): string
     {
         return $this->filename;
-    }
-
-    /**
-     * @return object
-     */
-    public function getParseModel(): object
-    {
-        return $this->parseModel;
     }
 
     /**
