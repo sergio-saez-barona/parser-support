@@ -2,6 +2,8 @@
 
 namespace ItiCps\Input\Parser;
 
+use ItiCps\Support\Facades\Log;
+
 abstract class ModelFactoryBase
 {
     private array $_classes;
@@ -14,17 +16,27 @@ abstract class ModelFactoryBase
         $this->_classes = $classes;
     }
 
-    /**
-     * @param string $classname
-     * @return object
-     * @throws \Exception
-     */
-    public function createObject(string $classname): object
+    public function setFactoryModel(array $classes): void
     {
-        if (array_key_exists($classname, $this->_classes)) {
-            return new $this->_classes[$classname]();
+        $this->_classes = array_merge($this->_classes, $classes);
+    }
+
+    /**
+     * @param string $key
+     * @return object
+     */
+    public function createObject(string $key): object
+    {
+        if (array_key_exists($key, $this->_classes)) {
+            Log::critical("Class '{$key}' not found!");
         }
 
-        throw new \Exception("Class '{$classname}' not found!");
+        $classname = $this->_classes[$key];
+
+        if (method_exists($classname, "create")) {
+            return $classname::create();
+        } else {
+            return new $classname();
+        }
     }
 }
