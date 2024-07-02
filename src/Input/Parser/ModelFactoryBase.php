@@ -33,10 +33,10 @@ abstract class ModelFactoryBase
 
         $classname = $this->_classes[$key];
 
-        if (method_exists($classname, "create")) {
-            return $classname::create();
-        } else {
+        if (in_array('__construct', get_class_methods($classname))) {
             return new $classname();
+        } else {
+            return $classname::create();
         }
     }
 }
