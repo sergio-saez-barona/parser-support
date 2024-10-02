@@ -111,7 +111,8 @@ abstract class ScannerBase
     private function addBasicTokens()
     {
         $this->addToken(TokenBase::IDENT, '/^[a-zA-Z_][a-zA-Z0-9_]*/', 10);
-        $this->addToken(TokenBase::INTEGER, '/^(\-)?[0-9]([0-9\.]*[0-9])?/', 10);
+        $this->addToken(TokenBase::INTEGER, '/^-?\d+/', 10);
+        $this->addToken(TokenBase::DECIMAL, '/^-?\d+\.\d+/', 9);
         $this->addToken(TokenBase::STRING, '/^"([^"\v]*)"/', 20);
         $this->addToken(TokenBase::LINE_COMMENT, '/^\/\/.*?\v/', 800, false);
         $this->addToken(TokenBase::BLOCK_COMMENT, '/^\/[\*]+(.*?)[\*]+\//s', 800, false);
