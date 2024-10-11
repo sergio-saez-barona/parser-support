@@ -17,9 +17,18 @@ abstract class ScannerBase
     /** @var TokenInfo[] $tokenTable */
     private $tokenTable = [];
 
+    /* Maps TokenId with casting kind */
+    private $valueCasting = [];
+
     private $filename = "<unknown>";
 
-    // Indicates if all the tokens have to be stored, ignoring the stored attribute
+    // Indicates if these tokens have to be stored, ignoring the stored attribute
+    //   to be passed to a token handler at parsing time
+    /** @var bool[] $storedTokens */
+    private array $storedTokens = [];
+
+    // Indicates if all the tokens have to be stored, ignoring the stored attribute,
+    //   to be passed to the global handler at parsing time
     private $storeEverything = false;
 
     /**
@@ -65,6 +74,15 @@ abstract class ScannerBase
         $this->storeEverything = $storeEverything;
     }
 
+    /**
+     * @param int $tokenType
+     * @param bool $storeToken
+     */
+    public function setStoreToken(int $tokenType, bool $storeToken = true): void
+    {
+        $this->storedTokens[$tokenType] = $storeToken;
+    }
+
     protected function setLineComment(string $begin)
     {
         $regex = '/^' . preg_quote($begin, "/") . '[^\v]*\v?' . '/';
@@ -94,6 +112,7 @@ abstract class ScannerBase
     }
 
     abstract protected function addExternalTokens();
+
     abstract protected function init();
 
     protected function lexicalError($token, $message)
@@ -106,15 +125,23 @@ abstract class ScannerBase
     protected function addToken(int $type, string $regex, int $priority = TokenInfo::DEFAULT_PRIORITY, bool $store = true)
     {
         $this->tokenList[$type] = new TokenInfo($type, $regex, $priority, $store);
+        $this->storedTokens[$type] = $store;
+    }
+
+    protected function setCasting(int $type, int $kind = TokenInfo::STRING_VALUE)
+    {
+        $this->valueCasting[$type] = $kind;
     }
 
     private function addBasicTokens()
     {
         $this->addToken(TokenBase::IDENT, '/^[a-zA-Z_][a-zA-Z0-9_]*/', 10);
-        $this->addToken(TokenBase::INTEGER, '/^-?\d+/', 10);
         $this->addToken(TokenBase::DECIMAL, '/^-?\d+\.\d+/', 9);
+        $this->setCasting(TokenBase::DECIMAL, TokenInfo::FLOAT_VALUE);
+        $this->addToken(TokenBase::INTEGER, '/^-?\d+/', 10);
+        $this->setCasting(TokenBase::INTEGER, TokenInfo::INT_VALUE);
         $this->addToken(TokenBase::STRING, '/^"([^"\v]*)"/', 20);
-        $this->addToken(TokenBase::LINE_COMMENT, '/^\/\/.*?\v/', 800, false);
+        $this->addToken(TokenBase::LINE_COMMENT, '/^\/\/(.*?)\v/', 800, false);
         $this->addToken(TokenBase::BLOCK_COMMENT, '/^\/[\*]+(.*?)[\*]+\//s', 800, false);
         $this->addToken(TokenBase::SYMBOL, "", 900); // regex TBD.
         $this->addToken(TokenBase::WHITESPACE, '/^\s+/', 980, false);
@@ -177,14 +204,23 @@ abstract class ScannerBase
                     $token = new TokenBase($tokenInfo->getType(), $matches[0], $line, $column, $tokenInfo->isStored());
 
                     if (isset($this->tokenAlias[$tokenInfo->getType()])) {
-                        $token->type = $this->tokenAlias[$tokenInfo->getType()];
+                        $token->setType($this->tokenAlias[$tokenInfo->getType()]);
                     }
 
                     if (isset($matches[1])) {
                         $token->value = $matches[1];
                     }
 
-                    if ($token->stored or $this->storeEverything) {
+                    if (isset($this->valueCasting[$token->type])) {
+                        $token->value = match ($this->valueCasting[$token->type]) {
+                            TokenInfo::INT_VALUE => intval($token->value),
+                            TokenInfo::FLOAT_VALUE => doubleval($token->value),
+                            default => $token->value,
+                        };
+                    }
+
+                    // $token->store is the initial value of storedTokens[$token->type]
+                    if ($this->storeEverything or $this->storedTokens[$token->type]) {
                         $tokens[] = $token;
                     }
 

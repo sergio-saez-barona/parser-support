@@ -40,10 +40,11 @@ class TokenBase
 
     /**
      * TokenBase constructor.
-     * @param $type
-     * @param $value
-     * @param $line
-     * @param $column
+     * @param int $type
+     * @param string $value
+     * @param int $line
+     * @param int $column
+     * @param bool $stored
      */
     public function __construct(int $type, string $value, int $line, int $column, bool $stored)
     {

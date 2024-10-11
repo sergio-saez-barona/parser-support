@@ -7,13 +7,16 @@ use ItiCps\Support\Facades\Log;
 
 class Stream
 {
-    private $filename;
-    private $tokens = [];
-    private $index = 0;
-    private $debug = false;
+    private string $filename;
+    private array $tokens = [];
+    private int $index = 0;
+    private bool $debug = false;
 
+    /** @var callable[] $tokenHandlers */
+    private array $tokenHandlers = [];
+    /** @var callable $globalHandler */
     private $globalHandler = null;
-    private $ignoreNotStored = false;
+    private bool $ignoreNotStored;
 
     function __construct($filename, array $tokens, $ignoreNotStored = false)
     {
@@ -21,9 +24,7 @@ class Stream
         $this->index = 0;
         $this->ignoreNotStored = $ignoreNotStored;
 
-        // TODO: Añadir los tokens teniendo en cuenta $ignoreNotStored
         $this->tokens = $tokens;
-
     }
 
     /**
@@ -37,7 +38,7 @@ class Stream
     /**
      * @param bool $debug
      */
-    public function setDebug(bool $debug)
+    public function setDebug(bool $debug): void
     {
         $this->debug = $debug;
     }
@@ -50,7 +51,7 @@ class Stream
         return $this->filename;
     }
 
-    public function expect($type, $value = null)
+    public function expect($type, $value = null): TokenBase
     {
         $token = $this->current();
 
@@ -71,7 +72,7 @@ class Stream
         return $this->next();
     }
 
-    public function test($type, $value = null, $offset = 0)
+    public function test($type, $value = null, $offset = 0): bool
     {
         $token = $this->look($offset);
 
@@ -98,17 +99,17 @@ class Stream
         return true;
     }
 
-    public function look(int $offset = 1)
+    public function look(int $offset = 1): TokenBase
     {
         return $this->retrieve($offset, false);
     }
 
-    public function current()
+    public function current(): TokenBase
     {
         return $this->look(0);
     }
 
-    public function next()
+    public function next(): TokenBase
     {
         $token = $this->retrieve(0, true);
 
@@ -160,28 +161,64 @@ class Stream
      * @return false|mixed
      * @throws \Exception
      */
-    public function callGlobalHandler(TokenBase $token)
+    private function callGlobalHandler(TokenBase $token): void
     {
-        if (!$this->isSetGlobalHandler()) {
-            throw new \Exception("Global handler not set");
-        }
+        // If there is no global handler, then ignore it
+        if (!$this->isSetGlobalHandler()) return;
 
         call_user_func($this->globalHandler, $token);
     }
 
-    public function unexpectedToken(TokenBase $token, string $expected)
+    /**
+     * @param int $tokenType
+     * @return bool
+     */
+    public function isSetTokenHandler(int $tokenType): bool
+    {
+        return isset($this->tokenHandlers[$tokenType]);
+    }
+
+    /**
+     * @param int $tokenType
+     */
+    public function unsetTokenHandler(int $tokenType): void
+    {
+        unset($this->tokenHandlers[$tokenType]);
+    }
+
+    /**
+     * @param int $tokenType
+     * @param callable $tokenHandler
+     */
+    public function setTokenHandler(int $tokenType, callable $tokenHandler): void
+    {
+        $this->tokenHandlers[$tokenType] = $tokenHandler;
+    }
+
+    /**
+     * @param TokenBase $token
+     * @throws \Exception
+     */
+    private function callTokenHandler(TokenBase $token): void
+    {
+        // If there is no handler for this token, then ignore it
+        if (!$this->isSetTokenHandler($token->type)) return;
+
+        call_user_func($this->tokenHandlers[$token->type], $token);
+    }
+
+    public function unexpectedToken(TokenBase $token, string $expected): void
     {
         $this->syntaxError($token, "Unexpected " . TokenBase::getName($token->type) . " (" . trim($token->value) . "). $expected is expected");
     }
 
-    protected function syntaxError(TokenBase $token, string $message)
+    protected function syntaxError(TokenBase $token, string $message): void
     {
         // debug_print_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS);
         $location = $token->getLocation($this->filename, Terminal::Red);
         Log::error("{$location}: Syntax error. $message.");
         die("\nParsing of '{$this->filename}' failed.\n");
     }
-
 
     /**
      * @param int $offset
@@ -197,9 +234,10 @@ class Stream
             $token = $this->get($index);
             $index++;
 
-            if ($consumeTokens && $this->isSetGlobalHandler()) {
+            if ($consumeTokens) {
                 // Informa al GlobalHandler de todos los tokens consumidos, incluidos los ignorados
                 $this->callGlobalHandler($token);
+                $this->callTokenHandler($token);
             }
 
             if ($token->type == TokenBase::EOF) {

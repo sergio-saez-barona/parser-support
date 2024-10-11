@@ -8,6 +8,10 @@ class TokenInfo
 {
     const DEFAULT_PRIORITY = 500;
 
+    const STRING_VALUE = 0;
+    const INT_VALUE = 1;
+    const FLOAT_VALUE = 2;
+
     private int $type;
     private string $regex;
     private int $priority;
