@@ -32,11 +32,11 @@ class TokenBase
         TokenBase::EOF => "EOF",
     ];
 
-    public $type;
-    public $value;
-    public $line;
-    public $column;
-    public $stored;
+    public int $type;
+    public string $value;
+    public int $line;
+    public int $column;
+    public bool $stored;
 
     /**
      * TokenBase constructor.
@@ -55,7 +55,7 @@ class TokenBase
         $this->stored = $stored;
     }
 
-    static public function getName($t)
+    static public function getName($t): string
     {
         if (is_object($t) && $t instanceof TokenBase) {
             return self::$name[$t->type];
@@ -67,11 +67,12 @@ class TokenBase
         }
     }
 
-    static public function addName(int $type, string $label) {
+    static public function addName(int $type, string $label): void
+    {
         self::$name[$type] = $label;
     }
 
-    public function setType(string $typeName = "")
+    public function setType(string $typeName = ""): void
     {
         $typeName = strtoupper($typeName);
         if (($type = array_search($typeName, self::$name)) !== false) {

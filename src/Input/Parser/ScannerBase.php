@@ -4,6 +4,7 @@ namespace ItiCps\Input\Parser;
 
 use ItiCps\Console\Terminal;
 use ItiCps\Support\Facades\Log;
+use JetBrains\PhpStorm\NoReturn;
 
 abstract class ScannerBase
 {
@@ -42,7 +43,7 @@ abstract class ScannerBase
         $this->init();
     }
 
-    public function scanFile(string $filename)
+    public function scanFile(string $filename): Stream
     {
         $this->filename = $filename;
 
@@ -59,7 +60,7 @@ abstract class ScannerBase
         return $this->scan($contents);
     }
 
-    public function scanString(string $text)
+    public function scanString(string $text): Stream
     {
         $this->filename = "<input>";
 
@@ -83,13 +84,13 @@ abstract class ScannerBase
         $this->storedTokens[$tokenType] = $storeToken;
     }
 
-    protected function setLineComment(string $begin)
+    protected function setLineComment(string $begin): void
     {
-        $regex = '/^' . preg_quote($begin, "/") . '[^\v]*\v?' . '/';
+        $regex = '/^' . preg_quote($begin, "/") . '([^\v]*)\v?' . '/';
         $this->tokenList[TokenBase::LINE_COMMENT]->setRegex($regex);
     }
 
-    protected function setBlockComment(string $begin, string $end)
+    protected function setBlockComment(string $begin, string $end): void
     {
         $regex = '/^' . preg_quote($begin, "/") . '(.*?)' . preg_quote($end, "/") . '/s';
         $this->tokenList[TokenBase::BLOCK_COMMENT]->setRegex($regex);
@@ -106,7 +107,7 @@ abstract class ScannerBase
         return $this->tokenList[$tokenType];
     }
 
-    protected function setTokenAlias(int $tokenType, int $tokenAlias)
+    protected function setTokenAlias(int $tokenType, int $tokenAlias): void
     {
         $this->tokenAlias[$tokenType] = $tokenAlias;
     }
@@ -115,25 +116,25 @@ abstract class ScannerBase
 
     abstract protected function init();
 
-    protected function lexicalError($token, $message)
+    #[NoReturn] protected function lexicalError($token, $message): void
     {
         $location = $token->getLocation($this->filename, Terminal::Red);
         Log::error("{$location}: Lexical error. $message.");
         die("\nParsing of '{$this->filename}' failed.\n");
     }
 
-    protected function addToken(int $type, string $regex, int $priority = TokenInfo::DEFAULT_PRIORITY, bool $store = true)
+    protected function addToken(int $type, string $regex, int $priority = TokenInfo::DEFAULT_PRIORITY, bool $store = true): void
     {
         $this->tokenList[$type] = new TokenInfo($type, $regex, $priority, $store);
         $this->storedTokens[$type] = $store;
     }
 
-    protected function setCasting(int $type, int $kind = TokenInfo::STRING_VALUE)
+    protected function setCasting(int $type, int $kind = TokenInfo::STRING_VALUE): void
     {
         $this->valueCasting[$type] = $kind;
     }
 
-    private function addBasicTokens()
+    private function addBasicTokens(): void
     {
         $this->addToken(TokenBase::IDENT, '/^[a-zA-Z_][a-zA-Z0-9_]*/', 10);
         $this->addToken(TokenBase::DECIMAL, '/^-?\d+\.\d+/', 9);
@@ -152,7 +153,7 @@ abstract class ScannerBase
     /**
      * Sort the list of provided symbols from longer to shorter to properly create the symbol's regex
      */
-    private function sortSymbols($symbolList)
+    private function sortSymbols($symbolList): array
     {
         $symbols = array_combine($symbolList, array_map("strlen", $symbolList));
 
@@ -161,7 +162,7 @@ abstract class ScannerBase
         return array_keys($symbols);
     }
 
-    private function buildTokenTable()
+    private function buildTokenTable(): void
     {
         if (empty($this->tokenTable)) {
             $i_token = 0;
@@ -175,7 +176,7 @@ abstract class ScannerBase
         }
     }
 
-    private function setSymbols(array $symbols)
+    private function setSymbols(array $symbols): void
     {
         $options = [];
         foreach ($this->sortSymbols($symbols) as $symbol) {
@@ -186,7 +187,7 @@ abstract class ScannerBase
         $this->tokenList[TokenBase::SYMBOL]->setRegex($regex);
     }
 
-    private function scan($text)
+    private function scan($text): Stream
     {
         $line = 1;
         $column = 1;

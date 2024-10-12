@@ -8,8 +8,8 @@ use ItiCps\Support\Facades\Log;
 class Stream
 {
     private string $filename;
-    private array $tokens = [];
-    private int $index = 0;
+    private array $tokens;
+    private int $index;
     private bool $debug = false;
 
     /** @var callable[] $tokenHandlers */
