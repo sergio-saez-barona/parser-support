@@ -7,22 +7,15 @@ use ItiCps\Support\Facades\Log;
 
 abstract class ParserBase
 {
-    /** @var string $filename */
-    protected $filename;
-    /** @var Stream $stream */
-    protected $stream;
-    /** @var ScannerBase $scanner */
-    protected $scanner;
-    /** @var bool $pendingError */
-    protected $pendingError = false;
-
-    /** @var SyntaxHandlerInterface $syntaxHandler */
-    protected $syntaxHandler = null;
-
-    /** @var bool $storeEverything */
+    protected string $filename;
+    protected Stream $stream;
+    protected ScannerBase $scanner;
+    protected bool $pendingError = false;
     protected bool $storeEverything = false;
 
-    public function parseFile(string $filename, bool $debug = false)
+    protected SyntaxHandlerInterface|null $syntaxHandler = null;
+
+    public function parseFile(string $filename, bool $debug = false): void
     {
         $this->filename = basename($filename);
 
@@ -75,18 +68,18 @@ abstract class ParserBase
     }
 
     /**
-     * @param SyntaxHandlerInterface $syntaxHandler
+     * @param SyntaxHandlerInterface|null $syntaxHandler
      */
     public function setSyntaxHandler(?SyntaxHandlerInterface $syntaxHandler): void
     {
         $this->syntaxHandler = $syntaxHandler;
     }
 
-    abstract protected function init();
+    abstract protected function init(): void;
 
     abstract protected function getScanner(): ScannerBase;
 
-    abstract protected function parseMainRule();
+    abstract protected function parseMainRule(): void;
 
     protected function getStream(): Stream
     {
@@ -95,7 +88,7 @@ abstract class ParserBase
 
     /**** Helper methods ****/
 
-    protected function setLocation(ParserNode $obj)
+    protected function setLocation(ParserNode $obj): void
     {
         $stream = $this->getStream();
 
@@ -106,23 +99,25 @@ abstract class ParserBase
         $obj->setTokenColumn($current->column);
     }
 
-    protected function currentNode()
+    protected function currentNode(): ParserNode
     {
         $node = new ParserNode();
         $this->setLocation($node);
         return $node;
     }
 
-    protected function uniquenessError(ParserNode $obj, string $containerName, string $itemName) {
+    protected function uniquenessError(ParserNode $obj, string $containerName, string $itemName): void
+    {
         $this->semanticError($obj, "An entry '{$itemName}' already exists in the '{$containerName}' list");
     }
 
-    protected function modelError(object $obj, string $typeName) {
+    protected function modelError(object $obj, string $typeName): void
+    {
         $message = "Object from class '" . get_class($obj) . "' does no extend '$typeName'";
         Log::critical("Model error. $message.");
     }
 
-    protected function semanticError(ParserNode $obj, string $message, bool $stop = true)
+    protected function semanticError(ParserNode $obj, string $message, bool $stop = true): void
     {
         $location = $obj->getLocationString(true, Terminal::Red);
         Log::error("{$location}: Semantic error. $message.");

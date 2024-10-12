@@ -12,16 +12,16 @@ abstract class ScannerBase
     const LAST_PRIORITY = 899;
 
     /** @var int[] $tokeAlias */
-    private $tokenAlias = [];
+    private array $tokenAlias = [];
     /** @var TokenInfo[] $tokenList */
-    private $tokenList = [];
+    private array $tokenList = [];
     /** @var TokenInfo[] $tokenTable */
-    private $tokenTable = [];
+    private array $tokenTable = [];
 
     /* Maps TokenId with casting kind */
-    private $valueCasting = [];
+    private array $valueCasting = [];
 
-    private $filename = "<unknown>";
+    private string $filename = "<unknown>";
 
     // Indicates if these tokens have to be stored, ignoring the stored attribute
     //   to be passed to a token handler at parsing time
@@ -30,7 +30,7 @@ abstract class ScannerBase
 
     // Indicates if all the tokens have to be stored, ignoring the stored attribute,
     //   to be passed to the global handler at parsing time
-    private $storeEverything = false;
+    private bool $storeEverything = false;
 
     /**
      * Analyzer constructor.
@@ -153,7 +153,7 @@ abstract class ScannerBase
     /**
      * Sort the list of provided symbols from longer to shorter to properly create the symbol's regex
      */
-    private function sortSymbols($symbolList): array
+    private function sortSymbols(array $symbolList): array
     {
         $symbols = array_combine($symbolList, array_map("strlen", $symbolList));
 
@@ -187,7 +187,7 @@ abstract class ScannerBase
         $this->tokenList[TokenBase::SYMBOL]->setRegex($regex);
     }
 
-    private function scan($text): Stream
+    private function scan(string $text): Stream
     {
         $line = 1;
         $column = 1;

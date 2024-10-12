@@ -4,6 +4,7 @@ namespace ItiCps\Input\Parser;
 
 use ItiCps\Console\Terminal;
 use ItiCps\Support\Facades\Log;
+use JetBrains\PhpStorm\NoReturn;
 
 class Stream
 {
@@ -209,10 +210,11 @@ class Stream
 
     public function unexpectedToken(TokenBase $token, string $expected): void
     {
-        $this->syntaxError($token, "Unexpected " . TokenBase::getName($token->type) . " (" . trim($token->value) . "). $expected is expected");
+        $this->syntaxError($token, "Unexpected " .
+            TokenBase::getName($token->type) . " (" . trim($token->value) . "). $expected is expected");
     }
 
-    protected function syntaxError(TokenBase $token, string $message): void
+    #[NoReturn] protected function syntaxError(TokenBase $token, string $message): void
     {
         // debug_print_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS);
         $location = $token->getLocation($this->filename, Terminal::Red);
@@ -259,7 +261,7 @@ class Stream
         return $token;
     }
 
-    private function get($index)
+    private function get($index): TokenBase
     {
         if (!isset($this->tokens[$index])) {
             $token = new TokenBase(TokenBase::EOF, TokenBase::getName(TokenBase::EOF),

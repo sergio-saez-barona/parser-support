@@ -21,28 +21,28 @@ namespace ItiCps\Input\Parser;
 /* -- Includes -- */
 
 use ItiCps\Console\Terminal;
-use ItiCps\Support\Facades\Log;
 
 /**
  * Base class (EClass 'ParserNode').
  */
-class ParserNode {
+class ParserNode
+{
     /** Attributes */
 
     /** Attribute #tokenFilename (cardinality 1) */
-    private $tokenFilename_ = "";
+    private string $tokenFilename_ = "";
     /** Attribute #tokenLine (cardinality 1) */
-    private $tokenLine_ = 0;
+    private int $tokenLine_ = 0;
     /** Attribute #tokenColumn (cardinality 1) */
-    private $tokenColumn_ = 0;
+    private int $tokenColumn_ = 0;
 
-    
+
     /* -- Methods -- */
-    
+
     /**
      * Default constructor
      */
-    function __construct ()
+    function __construct()
     {
     }
 
@@ -51,7 +51,7 @@ class ParserNode {
      * Remove internal references to containers recursively
      * Objects are useless after this method has been invoked
      */
-    function cleanup ()
+    function cleanup(): void
     {
     }
 
@@ -60,7 +60,7 @@ class ParserNode {
      * It creates a shared object of type #ParserNode
      * @return ParserNode
      */
-    static function create ()
+    static function create(): ParserNode
     {
         $elemParserNode = new ParserNode();
         return $elemParserNode;
@@ -72,7 +72,7 @@ class ParserNode {
      * Returns attribute #tokenFilename
      * @return string
      */
-    function getTokenFilename ()
+    function getTokenFilename(): string
     {
         return $this->tokenFilename_;
     }
@@ -80,9 +80,9 @@ class ParserNode {
     /**
      * Sets attribute #tokenFilename
      */
-    function setTokenFilename ($valTokenFilename)
+    function setTokenFilename($valTokenFilename): void
     {
-        $this->tokenFilename_= $valTokenFilename;
+        $this->tokenFilename_ = $valTokenFilename;
     }
 
 
@@ -90,7 +90,7 @@ class ParserNode {
      * Returns attribute #tokenLine
      * @return int
      */
-    function getTokenLine ()
+    function getTokenLine(): int
     {
         return $this->tokenLine_;
     }
@@ -98,9 +98,9 @@ class ParserNode {
     /**
      * Sets attribute #tokenLine
      */
-    function setTokenLine ($valTokenLine)
+    function setTokenLine($valTokenLine): void
     {
-        $this->tokenLine_= $valTokenLine;
+        $this->tokenLine_ = $valTokenLine;
     }
 
 
@@ -108,7 +108,7 @@ class ParserNode {
      * Returns attribute #tokenColumn
      * @return int
      */
-    function getTokenColumn ()
+    function getTokenColumn(): int
     {
         return $this->tokenColumn_;
     }
@@ -116,9 +116,9 @@ class ParserNode {
     /**
      * Sets attribute #tokenColumn
      */
-    function setTokenColumn ($valTokenColumn)
+    function setTokenColumn($valTokenColumn): void
     {
-        $this->tokenColumn_= $valTokenColumn;
+        $this->tokenColumn_ = $valTokenColumn;
     }
 
     function getLocationString(bool $showColumn = true, $color = Terminal::Default): string
@@ -126,6 +126,6 @@ class ParserNode {
         $columnText = ($showColumn) ? ":{$this->getTokenColumn()}" : "";
 
         $color = Terminal::getColor($color);
-        return "{$color}" . basename($this->getTokenFilename()) .":{$this->getTokenLine()}{$columnText}" . Terminal::getDefault();
+        return "{$color}" . basename($this->getTokenFilename()) . ":{$this->getTokenLine()}{$columnText}" . Terminal::getDefault();
     }
 }
