@@ -8,8 +8,8 @@ use ItiCps\Support\Facades\Log;
 abstract class ParserBase
 {
     protected string $filename;
-    protected Stream $stream;
-    protected ScannerBase $scanner;
+    protected ?Stream $stream = null;
+    protected ?ScannerBase $scanner = null;
     protected bool $pendingError = false;
     protected bool $storeEverything = false;
 
