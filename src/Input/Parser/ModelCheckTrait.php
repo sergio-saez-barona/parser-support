@@ -8,7 +8,12 @@ use Psr\Log\LogLevel;
 trait ModelCheckTrait
 {
     /** @var string[] $ruleStack */
-    private $ruleStack = [];
+    private array $ruleStack = [];
+
+    protected function initRuleStack(): void
+    {
+        $this->ruleStack = [];
+    }
 
     /**
      * This method is invoked at the beginning of each parsing rule,
@@ -21,7 +26,7 @@ trait ModelCheckTrait
      * @param bool $isNew
      * @return void
      */
-    protected function beginRule(string $rule, ?object $object, string $typeName, bool $isNew)
+    protected function beginRule(string $rule, ?object $object, string $typeName, bool $isNew): void
     {
         Log::debug("BEGIN $rule");
         Log::incTab(LogLevel::DEBUG);
@@ -50,7 +55,7 @@ trait ModelCheckTrait
      * @param bool $isNew
      * @return void
      */
-    protected function endRule(string $rule, ?object $object, string $typeName, bool $isNew)
+    protected function endRule(string $rule, ?object $object, string $typeName, bool $isNew): void
     {
         if ($isNew && !is_null($object)) {
             $this->nodeCheck($object, $typeName);
@@ -104,7 +109,7 @@ trait ModelCheckTrait
      *   $typeName = "ClassType"
      *   class ClassType -> function checkClassType (ClassType $node)
      */
-    protected function nodeCheck(object $node, string $typeName)
+    protected function nodeCheck(object $node, string $typeName): void
     {
         $method = "check{$typeName}";
         if (method_exists($this, $method)) {

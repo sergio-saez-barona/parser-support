@@ -86,6 +86,11 @@ abstract class ParserBase
         return $this->stream;
     }
 
+    public function setScanner(ScannerBase $scanner): void
+    {
+        $this->scanner = $scanner;
+    }
+
     /**** Helper methods ****/
 
     protected function setLocation(ParserNode $obj): void
