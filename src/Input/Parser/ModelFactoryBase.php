@@ -16,7 +16,7 @@ abstract class ModelFactoryBase
         $this->_classes = $classes;
     }
 
-    public function setFactoryModel(array $classes): void
+    public function updateFactory(array $classes): void
     {
         $this->_classes = array_merge($this->_classes, $classes);
     }
