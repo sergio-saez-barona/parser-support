@@ -27,7 +27,7 @@ abstract class ModelFactoryBase
      */
     public function createObject(string $key): object
     {
-        if (array_key_exists($key, $this->_classes)) {
+        if (!array_key_exists($key, $this->_classes)) {
             Log::critical("Class '{$key}' not found!");
         }
 
