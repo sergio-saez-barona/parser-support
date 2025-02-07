@@ -21,6 +21,7 @@ namespace ItiCps\Input\Parser;
 /* -- Includes -- */
 
 use ItiCps\Console\Terminal;
+use ItiCps\Support\Facades\Log;
 
 /**
  * Base class (EClass 'ParserNode').
@@ -128,4 +129,14 @@ class ParserNode
         $color = Terminal::getColor($color);
         return "{$color}" . basename($this->getTokenFilename()) . ":{$this->getTokenLine()}{$columnText}" . Terminal::getDefault();
     }
+
+    function semanticError(string $message, bool $stop = true): void
+    {
+        $location = $this->getLocationString(true, Terminal::Red);
+        Log::error("{$location}: Semantic error. $message.");
+        if ($stop) {
+            die("\nParsing of '{$this->getTokenFilename()}' stopped.\n");
+        }
+    }
+
 }
