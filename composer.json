@@ -2,7 +2,7 @@
   "name": "ssaezba/parsersupport",
   "description": "Support library to create PHP parsers using the iti-grammar-tool",
   "require": {
-    "php": ">=8.0",
+    "php": ">=8.2",
     "psr/log": "^3.0",
     "ssaezba/appsupport": "dev-main"
   },
