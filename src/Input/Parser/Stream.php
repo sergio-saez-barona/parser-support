@@ -1,9 +1,9 @@
 <?php
 
-namespace ItiCps\Input\Parser;
+namespace Ssaezba\ParserSupport;
 
-use AppSupport\Console\Terminal;
-use AppSupport\Support\Facades\Log;
+use Ssaezba\AppSupport\Console\Terminal;
+use Ssaezba\AppSupport\Support\Facades\Log;
 use JetBrains\PhpStorm\NoReturn;
 
 class Stream
@@ -59,7 +59,7 @@ class Stream
         if (!$this->test($type, $value)) {
             $valueStr = "(" . (is_array($value) ? implode(" | ", $value) : (!is_null($value) ? $value : "")) . ")";
             if (is_array($type)) {
-                $expected = implode(" | ", array_map("ItiCps\Input\Parser\TokenBase::getName", $type));
+                $expected = implode(" | ", array_map("Ssaezba\ParserSupport\TokenBase::getName", $type));
             } else {
                 if ($type != TokenBase::EOF) {
                     $expected = TokenBase::getName($type) . " $valueStr";

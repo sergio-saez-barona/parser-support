@@ -14,7 +14,7 @@
   ],
   "autoload": {
     "psr-4": {
-      "ItiCps\\Input\\Parser\\": "src/Input/Parser"
+      "Ssaezba\\ParserSupport\\": "src/Input/Parser"
     }
   },
   "minimum-stability": "dev",

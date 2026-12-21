@@ -1,8 +1,8 @@
 <?php
 
-namespace ItiCps\Input\Parser;
+namespace Ssaezba\ParserSupport;
 
-use AppSupport\Support\Facades\Log;
+use Ssaezba\AppSupport\Support\Facades\Log;
 
 abstract class ModelFactoryBase
 {

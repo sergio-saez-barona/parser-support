@@ -16,12 +16,12 @@
 
 /* -- Namespace -- */
 
-namespace ItiCps\Input\Parser;
+namespace Ssaezba\ParserSupport;
 
 /* -- Includes -- */
 
-use AppSupport\Console\Terminal;
-use AppSupport\Support\Facades\Log;
+use Ssaezba\AppSupport\Console\Terminal;
+use Ssaezba\AppSupport\Support\Facades\Log;
 
 /**
  * Base class (EClass 'ParserNode').

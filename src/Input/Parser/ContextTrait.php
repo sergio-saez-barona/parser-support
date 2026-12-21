@@ -1,6 +1,6 @@
 <?php
 
-namespace ItiCps\Input\Parser;
+namespace Ssaezba\ParserSupport;
 
 trait ContextTrait
 {

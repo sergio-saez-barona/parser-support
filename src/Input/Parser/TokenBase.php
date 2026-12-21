@@ -1,8 +1,8 @@
 <?php
 
-namespace ItiCps\Input\Parser;
+namespace Ssaezba\ParserSupport;
 
-use AppSupport\Console\Terminal;
+use Ssaezba\AppSupport\Console\Terminal;
 
 class TokenBase
 {

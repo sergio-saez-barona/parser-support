@@ -1,7 +1,7 @@
 <?php
 
 
-namespace ItiCps\Input\Parser;
+namespace Ssaezba\ParserSupport;
 
 interface SyntaxHandlerInterface
 {
