@@ -1,19 +1,22 @@
 {
-  "name": "iticps/parsersupport",
+  "name": "ssaezba/parsersupport",
+  "description": "Support library to create PHP parsers using the iti-grammar-tool",
   "require": {
-    "php": "^8.1",
+    "php": ">=8.0",
     "psr/log": "^3.0",
-    "iticps/appsupport": "dev-master"
+    "ssaezba/appsupport": "dev-main"
   },
   "repositories": [
     {
-      "type": "git",
-      "url": "git@gitlab.iti.upv.es:art2kitekt/a2k-mvp/DDF/SRC.LIBS/app-support.git"
+      "type": "vcs",
+      "url": "git@github.com:sergio-saez-barona/app-support.git"
     }
   ],
   "autoload": {
     "psr-4": {
       "ItiCps\\Input\\Parser\\": "src/Input/Parser"
     }
-  }
+  },
+  "minimum-stability": "dev",
+  "prefer-stable": true
 }

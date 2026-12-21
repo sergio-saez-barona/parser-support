@@ -2,7 +2,7 @@
 
 namespace ItiCps\Input\Parser;
 
-use ItiCps\Console\Terminal;
+use AppSupport\Console\Terminal;
 
 class TokenBase
 {

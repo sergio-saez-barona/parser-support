@@ -2,7 +2,7 @@
 
 namespace ItiCps\Input\Parser;
 
-use ItiCps\Support\Facades\Log;
+use AppSupport\Support\Facades\Log;
 
 abstract class ModelFactoryBase
 {

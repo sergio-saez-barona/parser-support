@@ -20,8 +20,8 @@ namespace ItiCps\Input\Parser;
 
 /* -- Includes -- */
 
-use ItiCps\Console\Terminal;
-use ItiCps\Support\Facades\Log;
+use AppSupport\Console\Terminal;
+use AppSupport\Support\Facades\Log;
 
 /**
  * Base class (EClass 'ParserNode').

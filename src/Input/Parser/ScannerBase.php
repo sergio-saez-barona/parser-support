@@ -2,8 +2,8 @@
 
 namespace ItiCps\Input\Parser;
 
-use ItiCps\Console\Terminal;
-use ItiCps\Support\Facades\Log;
+use AppSupport\Console\Terminal;
+use AppSupport\Support\Facades\Log;
 use JetBrains\PhpStorm\NoReturn;
 
 abstract class ScannerBase
