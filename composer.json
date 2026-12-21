@@ -4,7 +4,7 @@
   "require": {
     "php": ">=8.2",
     "psr/log": "^3.0",
-    "ssaezba/appsupport": "dev-main"
+    "ssaezba/appsupport": "^2.0"
   },
   "repositories": [
     {
