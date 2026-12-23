@@ -4,7 +4,7 @@
 # DEFINES
 #
 
-# IDML
+# CDML
 
 DEBUG = info
 SETTINGS = -p Model
@@ -12,7 +12,7 @@ PHP_FLAGS = -F use-package-ns -F no-php-generate-providers -F php-one-line-param
 INCLUDES =
 ITI-DATAMODEL-GEN = iti-datamodel-gen -v ${DEBUG} ${SETTINGS}
 
-IDML_FILES = $(patsubst %.idml,-i %.idml, $(sort $(wildcard *.idml)))
+CDML_FILES = $(patsubst %.cdml,-i %.cdml, $(sort $(wildcard *.cdml)))
 
 #
 # RULES
@@ -21,7 +21,7 @@ IDML_FILES = $(patsubst %.idml,-i %.idml, $(sort $(wildcard *.idml)))
 default: php
 
 php:
-	${ITI-DATAMODEL-GEN} ${PHP_FLAGS} ${INCLUDES} ${IDML_FILES} -o php -l php
+	${ITI-DATAMODEL-GEN} ${PHP_FLAGS} ${INCLUDES} ${CDML_FILES} -o php -l php
 
 clean:
 	@rm -rf php || true
