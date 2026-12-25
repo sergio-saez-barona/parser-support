@@ -1,0 +1,13 @@
+// Root class of the models built by the parsers generated with cdt-grammar-gen
+package Ssaezba.ParserSupport {
+    // Base class: location of the node in the parsed file
+    class ParserNode is abstract {
+        tokenFilename : EString;
+        tokenLine : EInt;
+        tokenColumn : EInt;
+        // Location of the node as 'file:line[:column]', in the given terminal color
+        getLocationString(showColumn : EBoolean = true, color : EInt = 39) : EString;
+        // Reports a semantic error at the location of the node, stopping the parsing if required
+        semanticError(message : EString, stop : EBoolean = true);
+    }
+}

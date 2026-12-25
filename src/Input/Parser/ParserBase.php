@@ -106,7 +106,13 @@ abstract class ParserBase
 
     protected function currentNode(): ParserNode
     {
-        $node = new ParserNode();
+        // ParserNode is abstract: an anonymous node just stores the current location
+        $node = new class extends ParserNode {
+            public function __construct()
+            {
+                parent::__construct(ParserNode::eType);
+            }
+        };
         $this->setLocation($node);
         return $node;
     }

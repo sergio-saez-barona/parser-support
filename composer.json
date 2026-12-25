@@ -1,15 +1,20 @@
 {
   "name": "ssaezba/parsersupport",
-  "description": "Support library to create PHP parsers using the iti-grammar-tool",
+  "description": "Support library to create PHP parsers using cdt-grammar-gen",
   "require": {
     "php": ">=8.2",
     "psr/log": "^3.0",
-    "ssaezba/appsupport": "^2.0"
+    "ssaezba/appsupport": "^2.0",
+    "ssaezba/datamodel-core": "dev-main"
   },
   "repositories": [
     {
       "type": "vcs",
       "url": "git@github.com:sergio-saez-barona/app-support.git"
+    },
+    {
+      "type": "vcs",
+      "url": "git@github.com:sergio-saez-barona/datamodel-core.git"
     }
   ],
   "autoload": {
