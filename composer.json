@@ -16,26 +16,14 @@
   "require": {
     "php": ">=8.2",
     "psr/log": "^3.0",
-    "ssaezba/app-support": "^2.2",
-    "ssaezba/datamodel-core": "dev-main"
+    "ssaezba/app-support": "^2.3",
+    "ssaezba/datamodel-core": "^0.1"
   },
-  "repositories": [
-    {
-      "type": "vcs",
-      "url": "git@github.com:sergio-saez-barona/app-support.git"
-    },
-    {
-      "type": "vcs",
-      "url": "git@github.com:sergio-saez-barona/datamodel-core.git"
-    }
-  ],
   "autoload": {
     "psr-4": {
       "Ssaezba\\ParserSupport\\": "src/Input/Parser"
     }
   },
-  "minimum-stability": "dev",
-  "prefer-stable": true,
   "extra": {
     "copyright-year": "2022"
   }
