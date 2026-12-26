@@ -1,13 +1,10 @@
 <?php
 /**
- * @file ParserNodeOperations.php
+ * This file is part of ssaezba/parser-support.
  *
  * @author Sergio Sáez <ssaezba@upv.edu.es>
- * @author Instituto Universitario Mixto Tecnológico de Informática
- * @author Universitat Politècnica de València
- *
- * @brief
- *     ParserNode user operations implementation
+ * @copyright 2022-2026 Sergio Sáez
+ * @license MIT
  */
 
 namespace Ssaezba\ParserSupport;

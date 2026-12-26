@@ -16,7 +16,7 @@
   "require": {
     "php": ">=8.2",
     "psr/log": "^3.0",
-    "ssaezba/app-support": "^2.0",
+    "ssaezba/app-support": "^2.2",
     "ssaezba/datamodel-core": "dev-main"
   },
   "repositories": [
@@ -35,5 +35,8 @@
     }
   },
   "minimum-stability": "dev",
-  "prefer-stable": true
+  "prefer-stable": true,
+  "extra": {
+    "copyright-year": "2022"
+  }
 }
