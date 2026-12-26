@@ -9,3 +9,7 @@ The root class of the models built by the parsers, `ParserNode`, is defined in
 `cdt-datamodel-tool` finds `parser-support.cdml` automatically when this package
 is installed. `make` regenerates its PHP code in `auto/` as a template;
 `ParserNodeOperations.php` is hand-written.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
