@@ -123,11 +123,14 @@ abstract class ScannerBase
 
     abstract protected function init();
 
-    #[NoReturn] protected function lexicalError($token, $message): void
+    protected function lexicalError($token, $message): never
     {
-        $location = $token->getLocation($this->filename, Terminal::Red);
-        Log::error("{$location}: Lexical error. $message.");
-        die("\nParsing of '{$this->filename}' failed.\n");
+        ParseDiagnostics::report(
+            new ParseDiagnostic("Lexical error", $message, $this->filename, $token->line, $token->column),
+            true
+        );
+        // Unreachable: a fatal error always throws
+        throw new ParseError(ParseDiagnostics::all());
     }
 
     protected function addToken(int $type, string $regex, int $priority = TokenInfo::DEFAULT_PRIORITY, bool $store = true): void

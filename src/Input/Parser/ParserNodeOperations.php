@@ -24,12 +24,16 @@ trait ParserNodeOperations
     }
 
     // semanticError (message : EString, stop : EBoolean = true)
+    /**
+     * Reports a semantic error at the location of the node. If $stop is true, it throws a ParseError.
+     * Otherwise the error is stored and the parsing goes on: parseFile() throws a ParseError with
+     * all the errors when it ends.
+     */
     public function semanticError(string $message, bool $stop = true): void
     {
-        $location = $this->getLocationString(true, Terminal::Red);
-        Log::error("{$location}: Semantic error. $message.");
-        if ($stop) {
-            die("\nParsing of '{$this->getTokenFilename()}' stopped.\n");
-        }
+        ParseDiagnostics::report(
+            new ParseDiagnostic("Semantic error", $message, $this->getTokenFilename(), $this->getTokenLine(), $this->getTokenColumn()),
+            $stop
+        );
     }
 }

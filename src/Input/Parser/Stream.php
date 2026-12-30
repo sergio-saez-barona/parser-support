@@ -221,12 +221,14 @@ class Stream
             TokenBase::getName($token->type) . " (" . trim($token->value) . "). $expected is expected");
     }
 
-    #[NoReturn] protected function syntaxError(TokenBase $token, string $message): void
+    protected function syntaxError(TokenBase $token, string $message): never
     {
-        // debug_print_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS);
-        $location = $token->getLocation($this->filename, Terminal::Red);
-        Log::error("{$location}: Syntax error. $message.");
-        die("\nParsing of '{$this->filename}' failed.\n");
+        ParseDiagnostics::report(
+            new ParseDiagnostic("Syntax error", $message, $this->filename, $token->line, $token->column),
+            true
+        );
+        // Unreachable: a fatal error always throws
+        throw new ParseError(ParseDiagnostics::all());
     }
 
     /**

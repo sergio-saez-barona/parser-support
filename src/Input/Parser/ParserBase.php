@@ -17,7 +17,6 @@ abstract class ParserBase
     protected string $filename;
     protected ?Stream $stream = null;
     protected ?ScannerBase $scanner = null;
-    protected bool $pendingError = false;
     protected bool $storeEverything = false;
 
     protected SyntaxHandlerInterface|null $syntaxHandler = null;
@@ -26,26 +25,30 @@ abstract class ParserBase
     {
         $this->filename = basename($filename);
 
-        Log::debug("Scanning file '$filename' ...");
+        ParseDiagnostics::begin();
+        try {
+            Log::debug("Scanning file '$filename' ...");
 
-        $this->scanner = $this->getScanner();
-        $this->scanner->setStoreEverything($this->storeEverything);
+            $this->scanner = $this->getScanner();
+            $this->scanner->setStoreEverything($this->storeEverything);
 
-        $this->stream = $this->scanner->scanFile($filename);
-        $this->stream->setDebug($debug);
+            $this->stream = $this->scanner->scanFile($filename);
+            $this->stream->setDebug($debug);
 
-        Log::debug("File '$filename' scanned!");
+            Log::debug("File '$filename' scanned!");
 
-        $this->initSyntaxHandler();
+            $this->initSyntaxHandler();
 
-        // Parser initialization method
-        $this->init();
+            // Parser initialization method
+            $this->init();
 
-        // Parser main rule
-        $this->parseMainRule();
+            // Parser main rule
+            $this->parseMainRule();
 
-        if ($this->getPendingError()) {
-            die("\nParsing of '{$this->filename}' stopped due to previous errors.\n");
+            // Non-fatal errors reported while parsing
+            ParseDiagnostics::throwIfErrors();
+        } finally {
+            ParseDiagnostics::end();
         }
     }
 
@@ -58,11 +61,12 @@ abstract class ParserBase
     }
 
     /**
+     * True if errors were reported (non-fatal semantic errors) during the parsing in progress
      * @return bool
      */
     public function getPendingError(): bool
     {
-        return $this->pendingError;
+        return ParseDiagnostics::hasErrors();
     }
 
     /**
