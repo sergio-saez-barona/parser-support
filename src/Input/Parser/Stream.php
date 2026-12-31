@@ -20,6 +20,10 @@ class Stream
     private int $index;
     private bool $debug = false;
 
+    /** @var array<string, string> tokens that were expected (and not found) at the position $expectedIndex */
+    private array $expected = [];
+    private int $expectedIndex = -1;
+
     /** @var callable[] $tokenHandlers */
     private array $tokenHandlers = [];
     /** @var callable $globalHandler */
@@ -63,18 +67,9 @@ class Stream
     {
         $token = $this->current();
 
+        // The failed test is recorded with the tests that failed before at this position
         if (!$this->test($type, $value)) {
-            $valueStr = "(" . (is_array($value) ? implode(" | ", $value) : (!is_null($value) ? $value : "")) . ")";
-            if (is_array($type)) {
-                $expected = implode(" | ", array_map("Ssaezba\ParserSupport\TokenBase::getName", $type));
-            } else {
-                if ($type != TokenBase::EOF) {
-                    $expected = TokenBase::getName($type) . " $valueStr";
-                } else {
-                    $expected = "<" . TokenBase::getName($type) . ">";
-                }
-            }
-            $this->unexpectedToken($token, $expected);
+            $this->unexpectedToken($token, implode(" | ", self::describe($type, $value)));
         }
 
         return $this->next();
@@ -86,25 +81,69 @@ class Stream
 
         if (is_array($type)) {
             if (!in_array($token->type, $type)) {
-                return false;
+                return $this->failed($offset, $type, $value);
             }
         } elseif ($token->type != $type) {
-            return false;
+            return $this->failed($offset, $type, $value);
         }
 
         if (isset($value)) {
             if (!is_array($value)) {
                 if ($value != $token->value) {
-                    return false;
+                    return $this->failed($offset, $type, $value);
                 }
             } else {
                 if (!in_array($token->value, $value)) {
-                    return false;
+                    return $this->failed($offset, $type, $value);
                 }
             }
         }
 
         return true;
+    }
+
+    /**
+     * A test failed: what it was looking for is one of the tokens that were expected at the current position.
+     * The loops and options before the token that is finally required are tests that fail
+     * in the same position, so their tokens are expected too.
+     */
+    private function failed(int $offset, $type, $value): bool
+    {
+        if ($offset == 0) {
+            if ($this->expectedIndex !== $this->index) {
+                $this->expected = [];
+                $this->expectedIndex = $this->index;
+            }
+            foreach (self::describe($type, $value) as $text) {
+                $this->expected[self::normalize($text)] = $text;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * The tokens a test looks for, as text: 'word', ';', 'NAME' or <EOF>
+     *
+     * @return string[]
+     */
+    private static function describe($type, $value): array
+    {
+        if (!is_null($value)) {
+            return array_map(fn($item) => "'{$item}'", (array)$value);
+        }
+
+        return array_map(
+            fn($item) => ($item == TokenBase::EOF)
+                ? "<" . TokenBase::getName($item) . ">"
+                : "'" . str_replace("-", "_", TokenBase::getName($item)) . "'",
+            (array)$type
+        );
+    }
+
+    private static function normalize(string $text): string
+    {
+        return strtoupper(trim($text, "'"));
     }
 
     public function look(int $offset = 1): TokenBase
@@ -215,10 +254,20 @@ class Stream
         call_user_func($this->tokenHandlers[$token->type], $token);
     }
 
+    /**
+     * Syntax error: the token is not one of the expected ones. $expected is a list 'a' | 'b' of what the
+     * rule being parsed accepts. The tokens that other tests (loops, options) looked for in this same position
+     * are added in front, so the message lists everything that could have been written there.
+     */
     public function unexpectedToken(TokenBase $token, string $expected): void
     {
+        $items = ($this->expectedIndex === $this->index) ? $this->expected : [];
+        foreach (explode(" | ", $expected) as $item) {
+            $items[self::normalize($item)] ??= $item;
+        }
         $this->syntaxError($token, "Unexpected " .
-            TokenBase::getName($token->type) . " (" . trim($token->value) . "). $expected is expected");
+            TokenBase::getName($token->type) . " (" . trim($token->value) . "). " .
+            implode(" | ", $items) . " is expected");
     }
 
     protected function syntaxError(TokenBase $token, string $message): never

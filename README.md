@@ -22,6 +22,14 @@ errors as `ParseDiagnostic` objects (`kind`, `description`, `filename`, `line`, 
   parsing goes on, so a file can report several semantic errors: `parseFile()` throws one `ParseError` with all of
   them when it ends. Imported files parsed inside `parseFile()` add their errors to the same list.
 
+The syntax error message lists everything that could have been written at that point, not only the token that
+the last rule required. `Stream::test()` remembers the tokens that failed at the current position, so after a loop
+the message has the tokens that would continue it too:
+
+```
+a.txt:4:3: Syntax error. Unexpected IDENT (badName). 'NAME' | 'end' is expected.
+```
+
 ```php
 try {
     $parser->parseFile($filename);
